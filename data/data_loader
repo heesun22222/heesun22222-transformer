@@ -1,0 +1,49 @@
+import torch
+from torchtext.legacy.datasets.translation import WMT14
+
+class WMT14(TranslationDataset):
+    """The WMT 2014 English-German dataset, as preprocessed by Google Brain.
+
+    Though this download contains test sets from 2015 and 2016, the train set
+    differs slightly from WMT 2015 and 2016 and significantly from WMT 2017."""
+
+    urls = [('https://drive.google.com/uc?export=download&'
+             'id=0B_bZck-ksdkpM25jRUN2X2UxMm8', 'wmt16_en_de.tar.gz')]
+    name = 'wmt14'
+    dirname = ''
+
+
+ def splits(cls, exts, fields, root='.data',
+               train='train.tok.clean.bpe.32000',
+               validation='newstest2013.tok.bpe.32000',
+               test='newstest2014.tok.bpe.32000', **kwargs):
+        """Create dataset objects for splits of the WMT 2014 dataset.
+
+        Arguments:
+            exts: A tuple containing the extensions for each language. Must be
+                either ('.en', '.de') or the reverse.
+            fields: A tuple containing the fields that will be used for data
+                in each language.
+            root: Root dataset storage directory. Default is '.data'.
+            train: The prefix of the train data. Default:
+                'train.tok.clean.bpe.32000'.
+            validation: The prefix of the validation data. Default:
+                'newstest2013.tok.bpe.32000'.
+            test: The prefix of the test data. Default:
+                'newstest2014.tok.bpe.32000'.
+            Remaining keyword arguments: Passed to the splits method of
+                Dataset.
+        """
+        # TODO: This is a _HORRIBLE_ patch related to #208
+        # 'path' can be passed as a kwarg to the translation dataset constructor
+        # or has to be set (so the download wouldn't be duplicated). A good idea
+        # seems to rename the existence check variable from path to something else
+        if 'path' not in kwargs:
+            expected_folder = os.path.join(root, cls.name)
+            path = expected_folder if os.path.exists(expected_folder) else None
+        else:
+            path = kwargs['path']
+            del kwargs['path']
+
+        return super(WMT14, cls).splits(
+            exts, fields, path, root, train, validation, test, **kwargs)
